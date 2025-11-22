@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>4X Bird - Play & Earn</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+        body{background:linear-gradient(135deg,#fff5f5,#fff);min-height:100vh;overflow-x:hidden}
+        .auth-container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#dc2626,#991b1b)}
+        .auth-box{background:#fff;border-radius:24px;padding:35px 25px;width:100%;max-width:400px;box-shadow:0 25px 50px rgba(0,0,0,0.25)}
+        .auth-logo{text-align:center;margin-bottom:25px}
+        .auth-logo h1{font-size:2.5rem;color:#dc2626;font-weight:800}
+        .auth-logo h1 span{color:#1f2937}
+        .auth-logo p{color:#6b7280;margin-top:5px}
+        .form-group{margin-bottom:18px}
+        .form-group label{display:block;margin-bottom:6px;color:#374151;font-weight:600;font-size:14px}
+        .form-group input{width:100%;padding:14px;border:2px solid #e5e7eb;border-radius:12px;font-size:16px;transition:.3s}
+        .form-group input:focus{outline:none;border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,0.1)}
+        .btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:.3s}
+        .btn-primary{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(220,38,38,0.3)}
+        .auth-switch{text-align:center;margin-top:18px;color:#6b7280}
+        .auth-switch a{color:#dc2626;font-weight:600;cursor:pointer}
+        .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+        .modal-content{background:#fff;border-radius:24px;padding:40px;text-align:center;max-width:320px;animation:pop .4s ease}
+        @keyframes pop{0%{transform:scale(0.7);opacity:0}100%{transform:scale(1);opacity:1}}
+        .success-icon{width:70px;height:70px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 15px;font-size:35px;color:#fff}
+        .app{display:none;min-height:100vh;padding-bottom:75px}
+        .header{background:linear-gradient(135deg,#dc2626,#991b1b);padding:20px;color:#fff}
+        .header-row{display:flex;align-items:center;justify-content:space-between}
+        .header h2{font-size:1.4rem}
+        .header p{opacity:.9;font-size:.85rem}
+        .credits-box{background:#fff;color:#dc2626;padding:10px 20px;border-radius:50px;font-weight:800;font-size:1.1rem}
+        .section{padding:20px}
+        .card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.1)}
+        .card-img{height:180px;background:linear-gradient(180deg,#87CEEB,#b0e0e6);display:flex;align-items:center;justify-content:center}
+        .card-img span{font-size:70px;animation:bounce 2s infinite}
+        @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+        .card-body{padding:20px}
+        .card-body h3{font-size:1.3rem;color:#1f2937;margin-bottom:5px}
+        .card-body p{color:#6b7280;margin-bottom:15px;font-size:.9rem}
+        .play-btn{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;padding:14px;border:none;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;width:100%}
+        .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;box-shadow:0 -4px 15px rgba(0,0,0,0.08);border-radius:20px 20px 0 0;z-index:100}
+        .nav-item{display:flex;flex-direction:column;align-items:center;color:#9ca3af;font-size:11px;cursor:pointer;padding:5px 20px}
+        .nav-item.active{color:#dc2626}
+        .nav-item span{font-size:22px;margin-bottom:3px}
+        .screen{display:none;padding:20px}
+        .profile-head{background:linear-gradient(135deg,#dc2626,#991b1b);border-radius:20px;padding:25px;color:#fff;text-align:center;margin-bottom:20px}
+        .avatar{width:70px;height:70px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:35px}
+        .options{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,0.08)}
+        .opt{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid #f3f4f6;cursor:pointer;transition:.2s}
+        .opt:hover{background:#fef2f2}
+        .opt span:first-child{font-size:22px;margin-right:12px}
+        .opt .arr{margin-left:auto;color:#ccc}
+        .amt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+        .amt-btn{padding:14px;border:2px solid #e5e7eb;border-radius:10px;background:#fff;font-size:15px;font-weight:600;cursor:pointer}
+        .amt-btn:hover,.amt-btn.sel{border-color:#dc2626;background:#fef2f2;color:#dc2626}
+        .game-screen{display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:2000;background:#70c5ce}
+        #gameCanvas{display:block}
+        .g-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;padding:20px}
+        .g-overlay h2{font-size:1.8rem;margin-bottom:8px}
+        .g-score{font-size:3rem;color:#fbbf24;margin:10px 0}
+        .g-btn{background:#dc2626;color:#fff;border:none;padding:14px 35px;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;margin:6px}
+        .g-back{position:absolute;top:15px;left:15px;background:rgba(255,255,255,0.2);border:none;color:#fff;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600}
+        .g-hud{position:absolute;top:15px;right:15px;background:rgba(0,0,0,0.5);padding:8px 15px;border-radius:8px;color:#fff;font-weight:600;font-size:14px}
+        .spinner{width:50px;height:50px;border:4px solid #e5e7eb;border-top-color:#dc2626;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 15px}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .hidden{display:none!important}
+        @media(min-width:600px){.app,.nav{max-width:480px;margin:0 auto}.nav{left:50%;transform:translateX(-50%)}}
+    </style>
+</head>
+<body>
+
+<div id="regScreen" class="auth-container">
+    <div class="auth-box">
+        <div class="auth-logo"><h1>4X <span>Bird</span></h1><p>Play & Earn Real Money 🎮</p></div>
+        <form id="regForm">
+            <div class="form-group"><label>📱 Mobile Number</label><input type="tel" id="regMob" placeholder="10-digit number" maxlength="10" required></div>
+            <div class="form-group"><label>🔒 Password</label><input type="password" id="regPass" placeholder="Create password" required></div>
+            <div class="form-group"><label>🔒 Confirm Password</label><input type="password" id="regPass2" placeholder="Confirm password" required></div>
+            <button type="submit" class="btn btn-primary">Register Now</button>
+        </form>
+        <p class="auth-switch">Already registered? <a id="toLogin">Login</a></p>
+    </div>
+</div>
+
+<div id="loginScreen" class="auth-container hidden">
+    <div class="auth-box">
+        <div class="auth-logo"><h1>4X <span>Bird</span></h1><p>Welcome Back! 👋</p></div>
+        <form id="loginForm">
+            <div class="form-group"><label>📱 Mobile Number</label><input type="tel" id="logMob" placeholder="Mobile number" maxlength="10" required></div>
+            <div class="form-group"><label>🔒 Password</label><input type="password" id="logPass" placeholder="Password" required></div>
+            <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+        <p class="auth-switch">New here? <a id="toReg">Register</a></p>
+    </div>
+</div>
+
+<div id="successModal" class="modal hidden">
+    <div class="modal-content">
+        <div class="success-icon">✓</div>
+        <h2 style="color:#1f2937">🎉 Congratulations!</h2>
+        <p style="color:#6b7280;margin:12px 0">Registration successful!</p>
+        <button class="btn btn-primary" onclick="goLogin()">Login Now</button>
+    </div>
+</div>
+
+<div id="app" class="app">
+    <div id="homeScreen">
+        <div class="header">
+            <div class="header-row">
+                <div><h2>4X Bird 🐦</h2><p>Play & Double Credits!</p></div>
+                <div class="credits-box">💰 <span id="hCredits">0</span></div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="card">
+                <div class="card-img"><span>🐦</span></div>
+                <div class="card-body">
+                    <h3>Flappy Bird 🎮</h3>
+                    <p>First you deposit, then you can play.!</p>
+                    <button class="play-btn" onclick="openGame()">▶ PLAY NOW</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="profileScreen" class="screen">
+        <div class="profile-head">
+            <div class="avatar">👤</div>
+            <h2 id="pMob">9876543210</h2>
+            <p>Balance: ₹<span id="pBal">0</span></p>
+        </div>
+        <div class="options">
+            <div class="opt" onclick="goNav('home')"><span>🎮</span>Play Game<span class="arr">›</span></div>
+            <div class="opt" onclick="showScr('depositScreen')"><span>💳</span>Add Balance<span class="arr">›</span></div>
+            <div class="opt" onclick="showScr('withdrawScreen')"><span>💰</span>Withdraw<span class="arr">›</span></div>
+            <div class="opt" onclick="logout()"><span>🚪</span>Logout<span class="arr">›</span></div>
+        </div>
+    </div>
+
+    <div id="depositScreen" class="screen">
+        <h2 style="margin-bottom:18px;color:#1f2937">💳 Add Balance </h2>
+        <div class="amt-grid">
+            <button class="amt-btn" onclick="pickAmt(this,100)">₹100</button>
+            <button class="amt-btn" onclick="pickAmt(this,200)">₹200</button>
+            <button class="amt-btn" onclick="pickAmt(this,500)">₹500</button>
+            <button class="amt-btn" onclick="pickAmt(this,1000)">₹1000</button>
+            <button class="amt-btn" onclick="pickAmt(this,2000)">₹2000</button>
+            <button class="amt-btn" onclick="pickAmt(this,5000)">₹5000</button>
+        </div>
+        <div class="form-group"><label>Custom Amount (₹100-₹5000)</label><input type="number" id="custAmt" placeholder="Enter amount" min="100" max="5000"></div>
+        <button class="btn btn-primary" onclick="goPay()">Proceed to Pay</button>
+    </div>
+
+    <div id="utrScreen" class="screen">
+        <h2 style="margin-bottom:15px;color:#1f2937">📝 Enter UTR</h2>
+        <p style="color:#6b7280;margin-bottom:18px">Payment complete? Enter transaction ID below</p>
+        <div class="form-group"><label>UTR / Reference Number</label><input type="text" id="utrIn" placeholder="Enter UTR number"></div>
+        <button class="btn btn-primary" onclick="submitUtr()">Submit</button>
+    </div>
+
+    <div id="processScreen" class="screen"><div style="text-align:center;padding:50px 0"><div class="spinner"></div><h3 style="color:#1f2937">Processing...</h3><p style="color:#6b7280">Please wait</p></div></div>
+
+    <div id="withdrawScreen" class="screen">
+        <h2 style="margin-bottom:15px;color:#1f2937">💰 Withdraw</h2>
+        <p style="color:#6b7280;margin-bottom:18px">Available: ₹<span id="wBal">0</span></p>
+        <div class="form-group"><label>Amount (Min ₹100)</label><input type="number" id="wAmt" placeholder="Enter amount"></div>
+        <div class="form-group"><label>Your UPI ID</label><input type="text" id="wUpi" placeholder="example@paytm"></div>
+        <button class="btn btn-primary" onclick="doWithdraw()">Withdraw</button>
+    </div>
+
+    <div class="nav">
+        <div class="nav-item active" id="nHome" onclick="goNav('home')"><span>🏠</span>Home</div>
+        <div class="nav-item" id="nProfile" onclick="goNav('profile')"><span>👤</span>Profile</div>
+    </div>
+</div>
+
+<div id="gameScreen" class="game-screen hidden">
+    <canvas id="gameCanvas"></canvas>
+    <button class="g-back" onclick="exitGame()">← Back</button>
+    <div class="g-hud">💰 <span id="gCred">0</span> | Score: <span id="gScore">0</span></div>
+    <div id="startOv" class="g-overlay">
+        <h2>🐦 Flappy Bird</h2>
+        <p style="font-size:1.1rem;margin:8px 0">Your Credits: <span id="sCred">0</span></p>
+        <p style="opacity:.8;margin-bottom:18px">Cost: 10 credits | Earn: 5 per pillar</p>
+        <button class="g-btn" onclick="startGame()">▶ START</button>
+    </div>
+    <div id="endOv" class="g-overlay hidden">
+        <h2>Game Over! 💥</h2>
+        <div class="g-score"><span id="fScore">0</span></div>
+        <p style="font-size:1.1rem;margin-bottom:15px">Earned: +<span id="eCred">0</span> credits</p>
+        <button class="g-btn" onclick="startGame()">🔄 Again</button>
+        <button class="g-btn" style="background:#475569" onclick="exitGame()">🏠 Exit</button>
+    </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let users=JSON.parse(localStorage.getItem('4xb_u')||'{}');
+let user=JSON.parse(localStorage.getItem('4xb_c')||'null');
+let depAmt=0;
+
+$('toLogin').onclick=()=>{$('regScreen').classList.add('hidden');$('loginScreen').classList.remove('hidden')};
+$('toReg').onclick=()=>{$('loginScreen').classList.add('hidden');$('regScreen').classList.remove('hidden')};
+
+$('regForm').onsubmit=e=>{
+    e.preventDefault();
+    let m=$('regMob').value,p=$('regPass').value,p2=$('regPass2').value;
+    if(m.length!==10)return alert('Enter 10-digit mobile');
+    if(p.length<4)return alert('Password min 4 chars');
+    if(p!==p2)return alert('Passwords mismatch');
+    if(users[m])return alert('Already registered! Login');
+    users[m]={p,c:0};
+    localStorage.setItem('4xb_u',JSON.stringify(users));
+    $('successModal').classList.remove('hidden');
+};
+
+$('loginForm').onsubmit=e=>{
+    e.preventDefault();
+    let m=$('logMob').value,p=$('logPass').value;
+    if(!users[m])return alert('Not found! Register first');
+    if(users[m].p!==p)return alert('Wrong password');
+    user={m,c:users[m].c};
+    localStorage.setItem('4xb_c',JSON.stringify(user));
+    showApp();
+};
+
+function goLogin(){$('successModal').classList.add('hidden');$('regScreen').classList.add('hidden');$('loginScreen').classList.remove('hidden')}
+
+function showApp(){
+    $('regScreen').classList.add('hidden');
+    $('loginScreen').classList.add('hidden');
+    $('app').style.display='block';
+    updUI();
+}
+
+function updUI(){
+    $('hCredits').textContent=user.c;
+    $('pBal').textContent=user.c;
+    $('pMob').textContent=user.m;
+    $('wBal').textContent=user.c;
+    $('gCred').textContent=user.c;
+    $('sCred').textContent=user.c;
+}
+
+function save(){
+    users[user.m].c=user.c;
+    localStorage.setItem('4xb_u',JSON.stringify(users));
+    localStorage.setItem('4xb_c',JSON.stringify(user));
+}
+
+function hideScr(){['homeScreen','profileScreen','depositScreen','utrScreen','processScreen','withdrawScreen'].forEach(s=>$(s).style.display='none')}
+
+function showScr(id){hideScr();$(id).style.display='block';updUI()}
+
+function goNav(p){
+    hideScr();
+    $('nHome').classList.remove('active');
+    $('nProfile').classList.remove('active');
+    if(p==='home'){$('homeScreen').style.display='block';$('nHome').classList.add('active')}
+    else{$('profileScreen').style.display='block';$('nProfile').classList.add('active')}
+}
+
+function pickAmt(el,a){
+    document.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('sel'));
+    el.classList.add('sel');
+    $('custAmt').value=a;
+    depAmt=a;
+}
+
+function goPay(){
+    let a=parseInt($('custAmt').value)||depAmt;
+    if(a<100||a>5000)return alert('Amount: ₹100-₹5000');
+    depAmt=a;
+    window.open(`upi://pay?pa=9630419167@fam&pn=4X%20Bird&am=${a}&cu=INR`,'_blank');
+    setTimeout(()=>showScr('utrScreen'),600);
+}
+
+function submitUtr(){
+    let u=$('utrIn').value;
+    if(u.length<6)return alert('Enter valid UTR');
+    showScr('processScreen');
+    setTimeout(()=>{
+        user.c+=depAmt;
+        save();updUI();
+        alert('✅ ₹'+depAmt+' added successfully!');
+        $('utrIn').value='';
+        goNav('home');
+    },2500);
+}
+
+function doWithdraw(){
+    let a=parseInt($('wAmt').value),upi=$('wUpi').value;
+    if(!a||a<100)return alert('Min ₹100');
+    if(a>user.c)return alert('Insufficient balance');
+    if(!upi||!upi.includes('@'))return alert('Enter valid UPI');
+    user.c-=a;save();updUI();
+    showScr('processScreen');
+    setTimeout(()=>{
+        alert('✅ ₹'+a+' withdrawal requested!\nWill be processed in 24hrs');
+        $('wAmt').value='';$('wUpi').value='';
+        goNav('home');
+    },2000);
+}
+
+function logout(){
+    localStorage.removeItem('4xb_c');
+    user=null;
+    $('app').style.display='none';
+    $('loginScreen').classList.remove('hidden');
+}
+
+// ========== FLAPPY BIRD GAME ==========
+let canvas,ctx,bird,pipes=[],score=0,running=false,raf;
+const G=0.35,FLAP=-7,PW=55,GAP=155,SPD=2.2;
+
+function openGame(){
+    $('gameScreen').classList.remove('hidden');
+    $('startOv').classList.remove('hidden');
+    $('endOv').classList.add('hidden');
+    updUI();
+    setupCanvas();
+    drawStatic();
+}
+
+function setupCanvas(){
+    canvas=$('gameCanvas');
+    ctx=canvas.getContext('2d');
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+}
+
+function drawStatic(){
+    let g=ctx.createLinearGradient(0,0,0,canvas.height);
+    g.addColorStop(0,'#87CEEB');
+    g.addColorStop(1,'#E0F7FA');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#8BC34A';
+    ctx.fillRect(0,canvas.height-45,canvas.width,45);
+}
+
+function startGame(){
+    if(user.c<10)return alert('Need 10 credits! Add credits first.');
+    user.c-=10;save();updUI();
+    $('startOv').classList.add('hidden');
+    $('endOv').classList.add('hidden');
+    setupCanvas();
+    bird={x:70,y:canvas.height/2,v:0,r:18};
+    pipes=[];score=0;running=true;
+    $('gScore').textContent='0';
+    
+    const jump=()=>{if(running)bird.v=FLAP};
+    canvas.onclick=jump;
+    canvas.ontouchstart=e=>{e.preventDefault();jump()};
+    document.onkeydown=e=>{if(e.code==='Space')jump()};
+    
+    loop();
+}
+
+function loop(){
+    if(!running)return;
+    update();
+    draw();
+    raf=requestAnimationFrame(loop);
+}
+
+function update(){
+    bird.v+=G;
+    bird.y+=bird.v;
+    
+    if(pipes.length===0||pipes[pipes.length-1].x<canvas.width-220){
+        let gy=80+Math.random()*(canvas.height-250);
+        pipes.push({x:canvas.width,gy,pass:false});
+    }
+    
+    for(let p of pipes){
+        p.x-=SPD;
+        if(!p.pass&&p.x+PW<bird.x){
+            p.pass=true;
+            score++;
+            user.c+=5;
+            save();updUI();
+            $('gScore').textContent=score;
+        }
+    }
+    pipes=pipes.filter(p=>p.x>-PW);
+    
+    if(bird.y-bird.r<0||bird.y+bird.r>canvas.height-45)return gameOver();
+    for(let p of pipes){
+        if(bird.x+bird.r>p.x&&bird.x-bird.r<p.x+PW){
+            if(bird.y-bird.r<p.gy||bird.y+bird.r>p.gy+GAP)return gameOver();
+        }
+    }
+}
+
+function draw(){
+    let g=ctx.createLinearGradient(0,0,0,canvas.height);
+    g.addColorStop(0,'#87CEEB');
+    g.addColorStop(1,'#E0F7FA');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    
+    // Clouds
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    [[80,60],[200,100],[350,50],[500,120]].forEach(([x,y])=>{
+        ctx.beginPath();
+        ctx.arc(x,y,25,0,Math.PI*2);
+        ctx.arc(x+20,y-10,20,0,Math.PI*2);
+        ctx.arc(x+40,y,25,0,Math.PI*2);
+        ctx.fill();
+    });
+    
+    // Pipes
+    for(let p of pipes){
+        ctx.fillStyle='#388E3C';
+        ctx.fillRect(p.x,0,PW,p.gy);
+        ctx.fillStyle='#4CAF50';
+        ctx.fillRect(p.x+4,0,PW-8,p.gy);
+        ctx.fillStyle='#2E7D32';
+        ctx.fillRect(p.x-4,p.gy-25,PW+8,25);
+        
+        ctx.fillStyle='#388E3C';
+        ctx.fillRect(p.x,p.gy+GAP,PW,canvas.height);
+        ctx.fillStyle='#4CAF50';
+        ctx.fillRect(p.x+4,p.gy+GAP,PW-8,canvas.height);
+        ctx.fillStyle='#2E7D32';
+        ctx.fillRect(p.x-4,p.gy+GAP,PW+8,25);
+    }
+    
+    // Ground
+    ctx.fillStyle='#8BC34A';
+    ctx.fillRect(0,canvas.height-45,canvas.width,45);
+    ctx.fillStyle='#689F38';
+    ctx.fillRect(0,canvas.height-45,canvas.width,6);
+    
+    // Bird
+    ctx.save();
+    ctx.translate(bird.x,bird.y);
+    ctx.rotate(Math.min(Math.max(bird.v*0.08,-0.5),0.7));
+    
+    // Body
+    ctx.fillStyle='#FFD54F';
+    ctx.beginPath();
+    ctx.ellipse(0,0,bird.r+4,bird.r,0,0,Math.PI*2);
+    ctx.fill();
+    
+    // Wing
+    ctx.fillStyle='#FFB300';
+    ctx.beginPath();
+    ctx.ellipse(-3,3,10,6,-.3,0,Math.PI*2);
+    ctx.fill();
+    
+    // Eye
+    ctx.fillStyle='#fff';
+    ctx.beginPath();
+    ctx.arc(8,-4,7,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle='#000';
+    ctx.beginPath();
+    ctx.arc(10,-4,3,0,Math.PI*2);
+    ctx.fill();
+    
+    // Beak
+    ctx.fillStyle='#FF7043';
+    ctx.beginPath();
+    ctx.moveTo(bird.r,0);
+    ctx.lineTo(bird.r+12,-4);
+    ctx.lineTo(bird.r+12,4);
+    ctx.closePath();
+    ctx.fill();
+    
+    ctx.restore();
+}
+
+function gameOver(){
+    running=false;
+    cancelAnimationFrame(raf);
+    $('fScore').textContent=score;
+    $('eCred').textContent=score*5;
+    $('endOv').classList.remove('hidden');
+    updUI();
+}
+
+function exitGame(){
+    running=false;
+    cancelAnimationFrame(raf);
+    $('gameScreen').classList.add('hidden');
+    updUI();
+}
+
+// Auto login if saved
+if(user)showApp();
+</script>
+</body>
+</html>
